@@ -1,0 +1,42 @@
+/*
+ * Cross-document view transitions between the homepage and /resume.
+ * Pure CSS: no client router or JavaScript. Browsers without support
+ * (Firefox for now) do a normal page navigation.
+ * Imported by every page that takes part, since both pages must opt in.
+ */
+@view-transition {
+	navigation: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	@view-transition {
+		navigation: none;
+	}
+}
+
+::view-transition-group(*) {
+	animation-duration: 0.45s;
+	animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+
+/*
+ * Shared element names. Each name must appear at most once per page.
+ *   vt-name     "Jayakarthik" homepage hero    <->  "Jayakarthik" in the resume heading
+ *   vt-role     homepage role line             <->  resume role line
+ *   vt-resume   homepage Resume button         <->  Download PDF link
+ *   vt-linkedin homepage LinkedIn icon         <->  resume contact icon
+ *   vt-email    homepage Gmail icon            <->  resume contact icon
+ *   vt-phone    homepage phone icon            <->  resume contact icon
+ *   vt-github   homepage GitHub icon           <->  resume contact icon
+ */
+/* The first name is an inline word; give it a box of its own so it can be captured and moved. */
+.vt-name {
+	display: inline-block;
+	view-transition-name: vt-name;
+}
+
+/* Size the role line to its text on both pages, so it moves without stretching. */
+.vt-role {
+	width: fit-content;
+	view-transition-name: vt-role;
+}

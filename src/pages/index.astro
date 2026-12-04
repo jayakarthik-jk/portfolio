@@ -1,6 +1,15 @@
 ---
+import "@fontsource-variable/recursive/mono.css";
+import recursiveLatin from "@fontsource-variable/recursive/files/recursive-latin-mono-normal.woff2?url";
+import ResumeButton from "../components/ResumeButton.astro";
 import Socials from "../components/Socials.astro";
 import "../styles/social-icon.css";
+import "../styles/view-transitions.css";
+
+// Browser-native prerender of /resume on hover (Chromium); ignored elsewhere. No JS runs.
+const speculationRules = JSON.stringify({
+	prerender: [{ where: { href_matches: "/resume" }, eagerness: "moderate" }],
+});
 ---
 
 <html lang="en">
@@ -8,54 +17,97 @@ import "../styles/social-icon.css";
 		<meta charset="utf-8" />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="generator" content={Astro.generator} />
 		<title>Jayakarthik K</title>
+		<link rel="preload" href={recursiveLatin} as="font" type="font/woff2" crossorigin />
+		<script type="speculationrules" is:inline set:html={speculationRules} />
 		<style>
+			/* Same tokens as /resume so shared elements keep their colour through the transition. */
 			:root {
 				color-scheme: light dark;
+				--paper: #ffffff;
+				--ink: #16181d;
+				--muted: #5b616e;
+			}
+
+			@media (prefers-color-scheme: dark) {
+				:root {
+					--paper: #0d0d0d;
+					--ink: #e6e7ea;
+					--muted: #8d93a1;
+				}
 			}
 
 			html,
 			body {
 				margin: 0;
-				min-height: 100vh;
-				background-color: #ffffff;
-				color: #111111;
-				font-family: monospace;
+				background: var(--paper);
+				color: var(--ink);
+				font-family: "Recursive Variable", ui-monospace, monospace;
+				font-variation-settings: "MONO" 1;
 			}
 
-			body {
-				display: flex;
-				align-items: center;
-				justify-content: center;
-			}
-
-			@media (prefers-color-scheme: dark) {
-				html,
-				body {
-					background-color: #0d0d0d;
-					color: #ebebeb;
-				}
-			}
-
-			.container {
+			/*
+			 * Same column as the resume (max width, side padding), so the name and
+			 * role line move straight up into place during the transition.
+			 */
+			.page {
+				box-sizing: border-box;
 				display: flex;
 				flex-direction: column;
-				align-items: center;
-				gap: 1.5rem;
+				justify-content: center;
+				min-height: 100svh;
+				max-width: 72rem;
+				margin: 0 auto;
+				padding: 3rem clamp(1.25rem, 5vw, 3rem);
 			}
 
 			.greeting {
-				font-size: 1rem;
+				margin: 0 0 0.75rem;
+				font-size: clamp(1rem, 2vw, 1.25rem);
+				color: var(--muted);
+			}
+
+			/* The first name is the hero: the monospace twin of the resume heading. */
+			.name {
 				margin: 0;
+				font-size: clamp(3rem, 13vw, 9.5rem);
+				font-weight: 800;
+				line-height: 0.95;
+				letter-spacing: -0.04em;
+			}
+
+			.role {
+				margin: 1.25rem 0 0;
+				font-size: clamp(1.05rem, 2vw, 1.25rem);
+				font-variation-settings: "MONO" 0;
+				color: var(--muted);
+			}
+
+			.links {
+				display: flex;
+				flex-wrap: wrap;
+				align-items: center;
+				gap: 1.25rem 2rem;
+				margin-top: clamp(2.5rem, 6vw, 4rem);
+			}
+
+			/* Pull the button's own padding back so its icon lines up with the text edge. */
+			.links > :global(.resume-button) {
+				margin-left: -1rem;
 			}
 		</style>
 	</head>
 	<body>
-		<div class="container">
-			<p class="greeting">Hey! I am Jayakarthik</p>
-			<Socials />
-		</div>
+		<main class="page">
+			<p class="greeting">Hey! I am</p>
+			<h1 class="name"><span class="vt-name">Jayakarthik</span></h1>
+			<p class="role vt-role">Software engineer</p>
+			<div class="links">
+				<ResumeButton />
+				<Socials />
+			</div>
+		</main>
 	</body>
 </html>

@@ -1,0 +1,38 @@
+---
+import { github } from "../icons";
+
+interface Props {
+	href: string;
+}
+
+const { href } = Astro.props;
+---
+
+<a
+	href={href}
+	class="social-icon github"
+	target="_blank"
+	rel="noopener noreferrer"
+	aria-label="GitHub"
+>
+	<svg viewBox={github.viewBox} xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+		<path d={github.d} fill-rule={github.evenodd ? "evenodd" : undefined}/>
+	</svg>
+</a>
+
+<style>
+	.github {
+		/* Morphs into the GitHub contact icon on /resume. */
+		view-transition-name: vt-github;
+	}
+
+	.github:hover {
+		color: #000000;
+	}
+
+	@media (prefers-color-scheme: dark) {
+		.github:hover {
+			color: #ffffff;
+		}
+	}
+</style>

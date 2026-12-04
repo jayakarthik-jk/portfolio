@@ -1,0 +1,40 @@
+---
+import { resumeDoc } from "../icons";
+---
+
+<a href="/resume" class="resume-button">
+	<svg viewBox={resumeDoc.viewBox} fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+		<path d={resumeDoc.d}></path>
+	</svg>
+	Resume
+</a>
+
+<style>
+	.resume-button {
+		/* Morphs into the "Download PDF" link on /resume. */
+		view-transition-name: vt-resume;
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		padding: 0.5rem 1rem;
+		border: 1px solid transparent;
+		border-radius: 6px;
+		color: inherit;
+		font: inherit;
+		font-size: 0.9rem;
+		text-decoration: none;
+		transition: border-color 0.2s ease;
+	}
+
+	/* Outline appears only on hover (and keyboard focus, so it stays discoverable). */
+	.resume-button:hover,
+	.resume-button:focus-visible {
+		border-color: color-mix(in srgb, currentColor 40%, transparent);
+	}
+
+	.resume-button svg {
+		width: 1.1em;
+		height: 1.1em;
+		color: #f2b230;
+	}
+</style>

@@ -1,0 +1,26 @@
+---
+import { phone } from "../icons";
+
+interface Props {
+	number: string;
+}
+
+const { number } = Astro.props;
+---
+
+<a href={`tel:${number}`} class="social-icon phone" aria-label="Phone">
+	<svg viewBox={phone.viewBox} xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+		<path d={phone.d} fill-rule={phone.evenodd ? "evenodd" : undefined}/>
+	</svg>
+</a>
+
+<style>
+	.phone {
+		/* Morphs into the phone contact icon on /resume. */
+		view-transition-name: vt-phone;
+	}
+
+	.phone:hover {
+		color: #34a853;
+	}
+</style>

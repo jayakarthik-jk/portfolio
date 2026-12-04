@@ -3,7 +3,7 @@
 	align-items: center;
 	justify-content: center;
 	color: currentColor;
-	opacity: 0.4;
+	opacity: 0.55;
 	text-decoration: none;
 	transition: opacity 0.2s ease, color 0.2s ease;
 }

@@ -1,15 +1,16 @@
 ---
+import GitHubIcon from "./GitHubIcon.astro";
 import GmailIcon from "./GmailIcon.astro";
-import InstagramIcon from "./InstagramIcon.astro";
 import LinkedInIcon from "./LinkedInIcon.astro";
-import XIcon from "./XIcon.astro";
+import PhoneIcon from "./PhoneIcon.astro";
 ---
 
+<!-- Same order as the resume's contact row, so icons don't cross paths during the view transition. -->
 <div class="socials">
-	<InstagramIcon href="https://instagram.com/jayakarthik.jk" />
-	<XIcon href="https://x.com/jayakarthik_73" />
-	<LinkedInIcon href="https://www.linkedin.com/in/jayakarthikjk" />
 	<GmailIcon email="jayakarthik7312@gmail.com" />
+	<PhoneIcon number="+919884117398" />
+	<LinkedInIcon href="https://www.linkedin.com/in/jayakarthikjk" />
+	<GitHubIcon href="https://github.com/jayakarthik-jk" />
 </div>
 
 <style>
