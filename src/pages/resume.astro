@@ -1,0 +1,617 @@
+---
+// Unlisted page: not linked from anywhere on the site, and marked noindex.
+// Shared manually. See public/_headers for the matching X-Robots-Tag.
+import "@fontsource-variable/recursive/mono.css";
+// Preload the Latin subset so the font is usually ready before first paint (no fallback-font swap).
+import recursiveLatin from "@fontsource-variable/recursive/files/recursive-latin-mono-normal.woff2?url";
+
+const contact = [
+	{ label: "jayakarthik7312@gmail.com", href: "mailto:jayakarthik7312@gmail.com" },
+	{ label: "+91 9884117398", href: "tel:+919884117398" },
+	{ label: "linkedin.com/in/jayakarthik-jk", href: "https://linkedin.com/in/jayakarthik-jk" },
+	{ label: "github.com/jayakarthik-jk", href: "https://github.com/jayakarthik-jk" },
+	{ label: "jayakarthik.dev", href: "https://jayakarthik.dev" },
+];
+
+const skills = [
+	["Languages", "Java, Rust, TypeScript, JavaScript, Python"],
+	["Backend", "Servlets, REST API design, OAuth 2.0"],
+	["Data", "MySQL, PostgreSQL, ClickHouse, schema design, query optimization (EXPLAIN plans, indexing)"],
+	[
+		"Platform",
+		"Kafka (async jobs: email delivery, automation execution, exports) and Redis caching, used through the product's internal platform layer",
+	],
+	["Frontend", "React, Next.js, Tailwind CSS, TanStack Query, Redux/Zustand, tRPC, WebSockets/SSE, Tauri"],
+	["AI engineering", "Agentic LLM applications, generate/validate/retry loops, context engineering for coding agents"],
+	["Tools", "Docker, Git, Linux, Postman/OpenAPI"],
+];
+---
+
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="icon" href="/favicon.ico" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="robots" content="noindex, nofollow" />
+		<link rel="preload" href={recursiveLatin} as="font" type="font/woff2" crossorigin />
+		<meta name="generator" content={Astro.generator} />
+		<title>Jayakarthik K · Resume</title>
+		<style is:global>
+			:root {
+				color-scheme: light dark;
+				--paper: #ffffff; /* matches homepage */
+				--panel: #e9ebef;
+				--ink: #16181d;
+				--muted: #5b616e;
+				--rule: #d9dce2;
+				--marigold: #f2b230;
+				--mark: rgb(242 178 48 / 0.45);
+				--gutter: 11rem;
+			}
+
+			@media (prefers-color-scheme: dark) {
+				:root {
+					--paper: #0d0d0d; /* matches homepage */
+					--panel: #181b20;
+					--ink: #e6e7ea;
+					--muted: #8d93a1;
+					--rule: #262a31;
+					--mark: rgb(242 178 48 / 0.28);
+				}
+			}
+
+			*,
+			*::before,
+			*::after {
+				box-sizing: border-box;
+			}
+
+			html {
+				background: var(--paper);
+				color: var(--ink);
+				font-family: "Recursive Variable", system-ui, sans-serif;
+				font-variation-settings: "MONO" 0;
+				font-size: 100%;
+				line-height: 1.6;
+				-webkit-text-size-adjust: 100%;
+			}
+
+			body {
+				margin: 0;
+			}
+
+			a {
+				color: inherit;
+				text-decoration-line: underline;
+				text-decoration-color: var(--marigold);
+				text-decoration-thickness: 2px;
+				text-underline-offset: 4px;
+			}
+
+			a:hover {
+				text-decoration-thickness: 3px;
+			}
+
+			:focus-visible {
+				outline: 2px solid var(--marigold);
+				outline-offset: 3px;
+				border-radius: 4px;
+			}
+
+			mark {
+				background: linear-gradient(transparent 52%, var(--mark) 52%);
+				color: inherit;
+				padding: 0 0.1em;
+				box-decoration-break: clone;
+				-webkit-box-decoration-break: clone;
+			}
+
+			strong {
+				font-weight: 650;
+			}
+		</style>
+		<style>
+			.page {
+				max-width: 72rem;
+				margin: 0 auto;
+				padding: clamp(2.5rem, 7vw, 5.5rem) clamp(1.25rem, 5vw, 3rem) 4rem;
+			}
+
+			/* Hero */
+
+			.hero {
+				padding-bottom: clamp(3rem, 7vw, 5rem);
+				border-bottom: 1px solid var(--rule);
+			}
+
+			.name {
+				margin: 0;
+				font-size: clamp(2.5rem, 11vw, 8rem);
+				line-height: 0.95;
+				letter-spacing: -0.03em;
+				font-weight: 850;
+				font-variation-settings: "MONO" 0;
+			}
+
+			.role {
+				margin: 1.25rem 0 0;
+				font-size: clamp(1.05rem, 2vw, 1.25rem);
+				color: var(--muted);
+			}
+
+			.lede {
+				max-width: 40em;
+				margin: 2rem 0 0;
+				font-size: clamp(1.15rem, 2.2vw, 1.4rem);
+				line-height: 1.5;
+			}
+
+			.contact {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 0.5rem 1.5rem;
+				margin: 2.25rem 0 0;
+				padding: 0;
+				list-style: none;
+				font-size: 0.95rem;
+			}
+
+			/* Top bar: Home on the left, PDF download on the right. Scrolls away with the page. */
+			.topbar-inner {
+				display: flex;
+				justify-content: space-between;
+				align-items: center;
+				padding: 1rem 1.25rem;
+			}
+
+			.bar-link {
+				display: inline-flex;
+				align-items: center;
+				gap: 0.45rem;
+				font-size: 0.95rem;
+				font-weight: 600;
+				color: var(--muted);
+				text-decoration: none;
+			}
+
+			.bar-link:hover {
+				color: var(--ink);
+			}
+
+			.bar-link svg {
+				width: 1.05em;
+				height: 1.05em;
+				flex: none;
+			}
+
+			.bar-link.download {
+				color: var(--ink);
+			}
+
+			.bar-link.download svg {
+				color: var(--marigold);
+			}
+
+			/* Sections: heading in the left gutter, content on the right. */
+
+			.section {
+				display: grid;
+				grid-template-columns: var(--gutter) minmax(0, 1fr);
+				gap: 1rem 3rem;
+				padding: clamp(2.5rem, 6vw, 4rem) 0;
+				border-bottom: 1px solid var(--rule);
+			}
+
+			.section:last-of-type {
+				border-bottom: 0;
+			}
+
+			.section > h2 {
+				margin: 0;
+				font-size: 1.05rem;
+				font-weight: 700;
+				font-variation-settings: "MONO" 1;
+				line-height: 1.9;
+			}
+
+			.content {
+				max-width: 46rem;
+			}
+
+			/* Experience timeline */
+
+			.timeline {
+				margin: 0;
+				padding: 0;
+				list-style: none;
+			}
+
+			.job {
+				position: relative;
+				padding-left: 1.75rem;
+				padding-bottom: 3rem;
+				border-left: 2px solid var(--rule);
+			}
+
+			.job:last-child {
+				padding-bottom: 0;
+				border-left-color: transparent;
+			}
+
+			.job::before {
+				content: "";
+				position: absolute;
+				left: -7px;
+				top: 0.55rem;
+				width: 12px;
+				height: 12px;
+				border-radius: 50%;
+				background: var(--paper);
+				border: 2px solid var(--muted);
+			}
+
+			.job.current::before {
+				background: var(--marigold);
+				border-color: var(--marigold);
+			}
+
+			.job-head {
+				display: flex;
+				flex-wrap: wrap;
+				justify-content: space-between;
+				align-items: baseline;
+				gap: 0.25rem 1.5rem;
+			}
+
+			.job h3,
+			.edu h3,
+			.project h3 {
+				margin: 0;
+				font-size: 1.3rem;
+				line-height: 1.35;
+				font-weight: 700;
+			}
+
+			.when {
+				color: var(--muted);
+				font-size: 0.95rem;
+				font-variant-numeric: tabular-nums;
+				white-space: nowrap;
+			}
+
+			.where {
+				margin: 0.2rem 0 0;
+				color: var(--muted);
+			}
+
+			.feature {
+				margin: 1.75rem 0;
+				padding: clamp(1.25rem, 3vw, 1.75rem);
+				border-radius: 14px;
+				background: var(--panel);
+			}
+
+			.feature h4 {
+				margin: 0 0 0.6rem;
+				font-size: 1.1rem;
+				font-weight: 700;
+				font-variation-settings: "MONO" 1;
+			}
+
+			.feature p {
+				margin: 0;
+			}
+
+			.feature p + p {
+				margin-top: 0.9rem;
+			}
+
+			.points {
+				margin: 1.25rem 0 0;
+				padding: 0;
+				list-style: none;
+			}
+
+			.points li {
+				position: relative;
+				padding-left: 1.25rem;
+			}
+
+			.points li + li {
+				margin-top: 1rem;
+			}
+
+			.points li::before {
+				content: "";
+				position: absolute;
+				left: 0;
+				top: 0.7em;
+				width: 0.45rem;
+				height: 2px;
+				background: var(--muted);
+			}
+
+			/* Projects */
+
+			.projects {
+				display: grid;
+				grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+				gap: 2.5rem;
+			}
+
+			.project p {
+				margin: 0.6rem 0 0;
+			}
+
+			.stack {
+				color: var(--muted);
+				font-size: 0.95rem;
+			}
+
+			.more {
+				display: inline-flex;
+				align-items: center;
+				gap: 0.5rem;
+				margin-top: 2.5rem;
+				padding: 0.65rem 1.15rem;
+				border: 1.5px solid var(--ink);
+				border-radius: 8px;
+				font-weight: 600;
+				text-decoration: none;
+			}
+
+			.more:hover {
+				border-color: var(--marigold);
+				background: color-mix(in srgb, var(--marigold) 14%, transparent);
+			}
+
+			.more svg {
+				width: 1.1em;
+				height: 1.1em;
+			}
+
+			/* Skills */
+
+			.skills {
+				display: grid;
+				grid-template-columns: max-content minmax(0, 1fr);
+				gap: 0.9rem 2rem;
+				margin: 0;
+			}
+
+			.skills dt {
+				font-weight: 650;
+			}
+
+			.skills dd {
+				margin: 0;
+			}
+
+			/* Education */
+
+			.edu p {
+				margin: 0.2rem 0 0;
+			}
+
+			@media (max-width: 760px) {
+				.section {
+					grid-template-columns: minmax(0, 1fr);
+				}
+
+				.skills {
+					grid-template-columns: minmax(0, 1fr);
+					gap: 0;
+				}
+
+				.skills dd + dt {
+					margin-top: 0.9rem;
+				}
+			}
+
+			@media print {
+				:global(:root) {
+					--paper: #ffffff;
+					--panel: #f2f2f2;
+					--ink: #000000;
+					--muted: #444444;
+					--rule: #cccccc;
+				}
+
+				.page {
+					max-width: none;
+					padding: 0;
+				}
+
+				.name {
+					font-size: 2.5rem;
+				}
+
+				.topbar,
+				.more {
+					display: none;
+				}
+
+				.section {
+					padding: 1.25rem 0;
+				}
+
+				.job,
+				.project,
+				.feature {
+					break-inside: avoid;
+				}
+			}
+		</style>
+	</head>
+	<body>
+		<nav class="topbar" aria-label="Page">
+			<div class="topbar-inner">
+				<a class="bar-link" href="/">
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+						<path d="M19 12H5M11 6l-6 6 6 6"></path>
+					</svg>
+					Home
+				</a>
+				<a class="bar-link download" href="/resume.pdf" download="Jayakarthik_K_Resume.pdf">
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+						<path d="M12 3v12M7 10l5 5 5-5M5 21h14"></path>
+					</svg>
+					Download PDF
+				</a>
+			</div>
+		</nav>
+		<main class="page">
+			<header class="hero">
+				<h1 class="name">Jayakarthik K</h1>
+				<p class="role">Full-stack software engineer</p>
+				<p class="lede">
+					2.5+ years on ServiceDesk Plus OnDemand (ManageEngine), Zoho's enterprise ITSM SaaS platform. Ships
+					customer-facing features end to end in Java on the product's in-house backend and frontend frameworks,
+					works the MySQL data layer, and builds agentic AI and developer tooling that engineers on other teams
+					have adopted. Writes Rust for systems work, including a desktop tool delivered to a customer.
+				</p>
+				<ul class="contact">
+					{contact.map((c) => <li><a href={c.href}>{c.label}</a></li>)}
+				</ul>
+			</header>
+
+			<section class="section" aria-labelledby="skills">
+				<h2 id="skills">Skills</h2>
+				<dl class="content skills">
+					{skills.map(([group, items]) => (
+						<>
+							<dt>{group}</dt>
+							<dd>{items}</dd>
+						</>
+					))}
+				</dl>
+			</section>
+
+			<section class="section" aria-labelledby="experience">
+				<h2 id="experience">Experience</h2>
+				<div class="content">
+					<ol class="timeline">
+						<li class="job current">
+							<div class="job-head">
+								<h3>Member Technical Staff, Zoho Corporation</h3>
+								<span class="when">May 2024 – Present</span>
+							</div>
+							<p class="where">ServiceDesk Plus OnDemand (ManageEngine), enterprise ITSM SaaS platform, Chennai</p>
+
+							<div class="feature">
+								<h4>Demo Agent</h4>
+								<p>
+									<strong>Built and shipped Demo Agent</strong>, a conversational agentic LLM platform
+									<strong>running in production in multiple variants</strong>. For presales, it generates
+									complete, process-specific SDP OnDemand demo environments, replacing
+									<mark>about two days of manual setup</mark> per sales opportunity. For support, it lets the
+									team self-serve product and debugging questions, <mark>cutting escalations to engineering</mark>.
+								</p>
+								<p>
+									Wrote the <strong>LLM adapter layer</strong> for Zoho's in-house AI provider that Demo Agent
+									runs on, then built its <strong>create/transform/validate loop</strong>: each generated entity
+									is checked against product schema and business rules, retried on rejection, and written into
+									the live instance over REST APIs, covering workflows, triggers, SLAs, custom modules, ticket
+									history, etc.
+								</p>
+							</div>
+
+							<ul class="points">
+								<li>
+									<strong>Benchmarked ClickHouse against MySQL</strong> as an archival store for reporting,
+									owning the benchmark design, dataset and write-up: <mark>3x smaller storage</mark> and
+									<mark>10x to 100x faster</mark> large report queries. Results set the team's archival
+									migration direction.
+								</li>
+								<li>
+									<strong>Investigated slow report and list-view queries</strong> in production using EXPLAIN
+									plans and slow-query logs, tracing them to the access patterns and missing indexes behind them.
+								</li>
+								<li>
+									<strong>Built a project-specific knowledge base for coding agents</strong> that reduces the
+									context each task needs, with setup automated on project install. Standard in the dev
+									environment for <mark>~30 engineers</mark> on the team and adopted by developers on other
+									modules.
+								</li>
+								<li>
+									<strong>Delivered <mark>10+ production features</mark> end to end</strong> across the request
+									and configuration modules, from design through code review and release, each kept consistent
+									across the data model, REST APIs, list views, detail pages and the rules and automation layers.
+								</li>
+								<li>
+									<strong>Migrated legacy JSP modules to REST APIs</strong> with client-side rendering, moving
+									them onto the product's current stack and making them independently testable.
+								</li>
+							</ul>
+						</li>
+
+						<li class="job">
+							<div class="job-head">
+								<h3>Project Trainee, Zoho Corporation</h3>
+								<span class="when">Mar 2024 – May 2024</span>
+							</div>
+							<ul class="points">
+								<li>
+									<strong>Built a Rust/Tauri desktop tool</strong> for a customer who needed to filter
+									sub-module exports by parent record across <mark>multi-GB Excel and CSV files</mark>. Users
+									define relationships between sheets and filter across them, with results streamed rather than
+									loaded into memory. Runs locally, so no server or GB-scale upload is needed.
+								</li>
+								<li>
+									Completed Zoho's engineering training in Java, MySQL and the internal frameworks behind SDP
+									OnDemand; shipped bug fixes and enhancements to production and
+									<strong>converted to full-time engineer</strong>.
+								</li>
+							</ul>
+						</li>
+					</ol>
+				</div>
+			</section>
+
+			<section class="section" aria-labelledby="projects">
+				<h2 id="projects">Projects</h2>
+				<div class="content">
+					<div class="projects">
+					<article class="project">
+						<h3>Prolang</h3>
+						<p>
+							Tree-walking interpreter for an original language: lexer, recursive-descent parser with precedence
+							climbing, AST construction, and an evaluator with its own scoping and type semantics.
+						</p>
+						<p class="stack">Rust</p>
+						<p><a href="https://github.com/jayakarthik-jk/prolang">github.com/jayakarthik-jk/prolang</a></p>
+					</article>
+					<article class="project">
+						<h3>Niral Thiral</h3>
+						<p>
+							Event registration and on-site check-in platform: end-to-end type-safe APIs (tRPC, Zod) over
+							serverless PostgreSQL, role-gated admin dashboards, and QR ticketing with in-browser camera scanning.
+						</p>
+						<p class="stack">TypeScript, Next.js</p>
+						<p><a href="https://github.com/jayakarthik-jk/niral-thiral">github.com/jayakarthik-jk/niral-thiral</a></p>
+					</article>
+					</div>
+					<a class="more" href="https://github.com/jayakarthik-jk?tab=repositories">
+						<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+							<path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.2.5-2.3 1.3-3.1-.2-.4-.6-1.6 0-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.7 18.3 5 18.3 5c.6 1.6.2 2.8.1 3.2.8.8 1.3 1.9 1.3 3.1 0 4.7-2.8 5.7-5.5 6 .4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .3"></path>
+						</svg>
+						More projects on GitHub
+					</a>
+				</div>
+			</section>
+
+			<section class="section" aria-labelledby="education">
+				<h2 id="education">Education</h2>
+				<div class="content edu">
+					<div class="job-head">
+						<h3>B.E. Computer Science Engineering</h3>
+						<span class="when">2020 – 2024</span>
+					</div>
+					<p class="where">Anand Institute of Higher Technology, Anna University</p>
+					<p>CGPA 8.7/10</p>
+				</div>
+			</section>
+		</main>
+	</body>
+</html>
