@@ -1,0 +1,83 @@
+---
+// Shared document shell for every page: <head> essentials, favicons, the font,
+// the cross-document view-transition opt-in and the colour tokens.
+import "@fontsource-variable/recursive/mono.css";
+import "../styles/view-transitions.css";
+// Preload the Latin subset so the font is usually ready before first paint (no fallback-font swap).
+import recursiveLatin from "@fontsource-variable/recursive/files/recursive-latin-mono-normal.woff2?url";
+
+interface Props {
+	title: string;
+	/** Same-origin path to prerender when the visitor shows intent (hover). Chromium only; no JS runs. */
+	prerender?: string;
+	/** Keep the page out of search results (pair with an X-Robots-Tag in public/_headers). */
+	noindex?: boolean;
+}
+
+const { title, prerender, noindex = false } = Astro.props;
+
+const speculationRules =
+	prerender && JSON.stringify({ prerender: [{ where: { href_matches: prerender }, eagerness: "moderate" }] });
+---
+
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="generator" content={Astro.generator} />
+		{noindex && <meta name="robots" content="noindex, nofollow" />}
+		<title>{title}</title>
+		<!-- "jk_" logo. sizes="32x32" stops Chromium preferring the .ico over the SVG. -->
+		<link rel="icon" href="/favicon.ico" sizes="32x32" />
+		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+		<link rel="preload" href={recursiveLatin} as="font" type="font/woff2" crossorigin />
+		{speculationRules && <script type="speculationrules" is:inline set:html={speculationRules} />}
+		<slot name="head" />
+		<style is:global>
+			/* One palette for every page, so shared elements keep their colour through the view transition. */
+			:root {
+				color-scheme: light dark;
+				--paper: #ffffff;
+				--panel: #e9ebef;
+				--ink: #16181d;
+				--muted: #5b616e;
+				--rule: #d9dce2;
+				--marigold: #f2b230;
+				--mark: rgb(242 178 48 / 0.45);
+			}
+
+			@media (prefers-color-scheme: dark) {
+				:root {
+					--paper: #0d0d0d;
+					--panel: #181b20;
+					--ink: #e6e7ea;
+					--muted: #8d93a1;
+					--rule: #262a31;
+					--mark: rgb(242 178 48 / 0.28);
+				}
+			}
+
+			*,
+			*::before,
+			*::after {
+				box-sizing: border-box;
+			}
+
+			html {
+				background: var(--paper);
+				color: var(--ink);
+				font-family: "Recursive Variable", system-ui, sans-serif;
+				font-variation-settings: "MONO" 0;
+				-webkit-text-size-adjust: 100%;
+			}
+
+			body {
+				margin: 0;
+			}
+		</style>
+	</head>
+	<body>
+		<slot />
+	</body>
+</html>
