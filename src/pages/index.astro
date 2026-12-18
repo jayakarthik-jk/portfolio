@@ -3,14 +3,76 @@ import ResumeButton from "../components/ResumeButton.astro";
 import Socials from "../components/Socials.astro";
 import Base from "../layouts/Base.astro";
 import "../styles/social-icon.css";
+
+/*
+ * Intro choreography (seconds from page load). Pure CSS; these numbers only
+ * feed --d / --show / --life custom properties on the elements.
+ *
+ *   "Hey, I am" is typed  ->  "Jk_" is typed (the favicon, alive)  ->  role and
+ *   links rise in  ->  the caret steps left between J and k, turns into an
+ *   insert bar, types "aya"  ->  (narrow screens: presses Enter, k drops a line)
+ *   ->  hops past the k, types "arthik"  ->  "Jayakarthik".
+ */
+
+// Deterministic jitter so keystrokes feel human, not metronomic (same on every build).
+let seed = 7;
+const jitter = (spread: number) => {
+	seed = (seed * 16807) % 2147483647;
+	return ((seed / 2147483647) * 2 - 1) * spread;
+};
+
+type Key = { ch: string; d: number };
+function type(text: string, start: number, base: number, spread: number, pauseAfter = ""): { keys: Key[]; end: number } {
+	let t = start;
+	const keys = [...text].map((ch) => {
+		const key = { ch, d: +t.toFixed(3) };
+		t += base + jitter(spread) + (pauseAfter.includes(ch) ? base * 2.5 : 0);
+		return key;
+	});
+	return { keys, end: +t.toFixed(3) };
+}
+
+const s = (n: number) => `${n.toFixed(3)}s`;
+
+// 1. Greeting.
+const greetCaretShow = 0.25;
+const greet = type("Hey, I am", 0.45, 0.055, 0.02, ",");
+const greetCaretHide = greet.end + 0.1;
+
+// 2. "Jk" with the underscore caret, the "jk_" logo moment.
+const endCaretShow = greetCaretHide;
+const J = 1.4;
+const k = 1.6;
+
+// 3. Role and links rise in.
+const roleAt = 1.85;
+const linksAt = 2.05;
+const linksStep = 0.07;
+
+// 4. J is for Jaya, k is for Karthik. The caret steps left between J and k,
+//    becomes an insert bar and types "aya". If the full name won't fit on one
+//    line, it presses Enter (the k drops to the next line). Then it hops past
+//    the k and types "arthik".
+const jumpAt = 3.15;
+const jaya = type("aya", jumpAt + 0.3, 0.075, 0.02);
+const enterAt = jaya.end + 0.25;
+const hopAt = enterAt + 0.3;
+const karthik = type("arthik", hopAt + 0.25, 0.07, 0.025);
+const insertCaretHide = karthik.end + 1.9;
 ---
 
 <Base title="Jayakarthik K" prerender="/resume">
-	<main class="page">
-		<p class="greeting">Hey! I am</p>
-		<h1 class="name"><span class="vt-name">Jayakarthik</span></h1>
-		<p class="role vt-role">Software engineer</p>
-		<div class="links">
+	<!-- Skip the intro when arriving through the view transition (e.g. "Home" on /resume),
+	     so the name morph lands on the full name. The only script on the page. -->
+	<script slot="head" is:inline>
+		addEventListener("pagereveal", (e) => e.viewTransition && document.documentElement.classList.add("arrived"));
+	</script>
+
+	<main class="page intro">
+		<p class="greeting"><span class="sr-only">Hey, I am</span><span aria-hidden="true">{greet.keys.map((key) => <span class="key" style={`--d:${s(key.d)}`}>{key.ch}</span>)}<span class="caret under" style={`--show:${s(greetCaretShow)};--life:${s(greetCaretHide - greetCaretShow)};--blink:99s`}></span></span></p>
+		<h1 class="name"><span class="sr-only">Jayakarthik</span><span class="vt-name" aria-hidden="true"><span class="part"><span class="key" style={`--d:${s(J)}`}>J</span>{jaya.keys.map((key) => <span class="key" style={`--d:${s(key.d)}`}>{key.ch}</span>)}</span><span class="enter" style={`--d:${s(enterAt)}`}>{"\n"}</span><span class="part"><span class="caret bar" style={`--show:${s(jumpAt)};--life:${s(hopAt - jumpAt)};--blink:${s(jaya.end + 0.15)}`}></span><span class="key" style={`--d:${s(k)}`}>k</span><span class="caret under" style={`--show:${s(endCaretShow)};--life:${s(jumpAt - endCaretShow)};--blink:${s(k + 0.3)}`}></span>{karthik.keys.map((key) => <span class="key" style={`--d:${s(key.d)}`}>{key.ch}</span>)}<span class="caret bar hop" style={`--show:${s(hopAt)};--life:${s(insertCaretHide - hopAt)};--blink:${s(karthik.end + 0.15)}`}></span></span></span></h1>
+		<p class="role vt-role rise" style={`--d:${s(roleAt)}`}>Software Engineer</p>
+		<div class="links" style={`--links:${s(linksAt)};--step:${s(linksStep)}`}>
 			<ResumeButton />
 			<Socials />
 		</div>
@@ -42,13 +104,51 @@ import "../styles/social-icon.css";
 		color: var(--muted);
 	}
 
-	/* The first name is the hero: the monospace twin of the resume heading. */
+	/*
+	 * The first name is the hero: the monospace twin of the resume heading.
+	 * "Jayakarthik" is ~6.2em wide; the 2.5rem floor keeps it on one line down
+	 * to ~290px screens. Below that the name becomes "Jaya" / "karthik": each
+	 * half is nowrap, and the only break point is the .enter span between them.
+	 * The name is a size container so it can ask "does the full name fit?"
+	 * in its own em.
+	 */
 	.name {
 		margin: 0;
-		font-size: clamp(3rem, 13vw, 9.5rem);
+		font-size: clamp(2.5rem, 13vw, 9.5rem);
 		font-weight: 800;
 		line-height: 0.95;
 		letter-spacing: -0.04em;
+		container: name / inline-size;
+	}
+
+	.part {
+		white-space: nowrap;
+	}
+
+	/* A newline in a zero-size span: collapses to an invisible space normally... */
+	.enter {
+		font-size: 0;
+	}
+
+	/* ...and becomes a real line break when the full name won't fit, at the moment
+	   the caret "presses Enter". The second line is reserved up front, so nothing
+	   below jumps when it happens. */
+	@container name (width < 6.25em) {
+		.vt-name {
+			min-height: 1.9em;
+		}
+
+		.enter {
+			white-space: pre;
+			animation: enter-wait 0s var(--d) backwards;
+		}
+	}
+
+	@keyframes enter-wait {
+		from,
+		to {
+			white-space: normal;
+		}
 	}
 
 	.role {
@@ -69,5 +169,140 @@ import "../styles/social-icon.css";
 	/* Pull the button's own padding back so its icon lines up with the text edge. */
 	.links > :global(.resume-button) {
 		margin-left: -1rem;
+	}
+
+	.sr-only {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+
+	/* ---------- Intro ---------- */
+
+	/* A key takes no space until its moment, so later letters (the "k") get pushed along. */
+	.key {
+		white-space: pre;
+		animation: key-wait 0s var(--d) backwards;
+	}
+
+	@keyframes key-wait {
+		from,
+		to {
+			font-size: 0;
+		}
+	}
+
+	/* Zero-width caret sitting on the baseline; the visible mark is its ::after. */
+	.caret {
+		display: inline-block;
+		position: relative;
+		width: 0;
+		height: 0.72em;
+		visibility: hidden;
+		animation: caret-window var(--life) var(--show) linear;
+	}
+
+	@keyframes caret-window {
+		from,
+		to {
+			visibility: visible;
+		}
+	}
+
+	/* Solid while typing, blinks once idle, like a real editor. */
+	.caret::after {
+		content: "";
+		position: absolute;
+		background: var(--marigold);
+		animation: caret-blink 1.06s steps(1, end) var(--blink) infinite;
+	}
+
+	@keyframes caret-blink {
+		50% {
+			opacity: 0;
+		}
+	}
+
+	/* Underscore: the "jk_" of the favicon. */
+	.caret.under::after {
+		left: 0.06em;
+		bottom: -0.06em;
+		width: 0.5em;
+		height: 0.09em;
+	}
+
+	/* Insert-mode bar: grows up from the baseline when the caret steps between J and k. */
+	.caret.bar::after {
+		left: -0.03em;
+		bottom: -0.04em;
+		width: 0.065em;
+		height: 0.8em;
+		transform-origin: bottom;
+		animation:
+			caret-insert 0.16s cubic-bezier(0.2, 0.8, 0.2, 1) var(--show) backwards,
+			caret-blink 1.06s steps(1, end) var(--blink) infinite;
+	}
+
+	@keyframes caret-insert {
+		from {
+			transform: scaleY(0);
+		}
+	}
+
+	/* After hopping past the k it is already in insert mode: no grow, just solid then blinking. */
+	.caret.bar.hop::after {
+		animation: caret-blink 1.06s steps(1, end) var(--blink) infinite;
+	}
+
+	/* Role and links rise in, sharpening as they land. */
+	.rise,
+	.links > :global(.resume-button),
+	.links :global(.social-icon) {
+		animation: rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) var(--d) backwards;
+	}
+
+	@keyframes rise {
+		from {
+			opacity: 0;
+			transform: translateY(0.5rem);
+			filter: blur(6px);
+		}
+	}
+
+	.links > :global(.resume-button) {
+		--d: var(--links);
+	}
+
+	.links :global(.social-icon:nth-child(1)) {
+		--d: calc(var(--links) + var(--step) * 1);
+	}
+
+	.links :global(.social-icon:nth-child(2)) {
+		--d: calc(var(--links) + var(--step) * 2);
+	}
+
+	.links :global(.social-icon:nth-child(3)) {
+		--d: calc(var(--links) + var(--step) * 3);
+	}
+
+	.links :global(.social-icon:nth-child(4)) {
+		--d: calc(var(--links) + var(--step) * 4);
+	}
+
+	/* Arrived via the view transition, or prefers reduced motion: show the finished page. */
+	/* :global() descendants so this also reaches the button and icon components. */
+	:global(.arrived) .intro :global(*),
+	:global(.arrived) .intro :global(*::after) {
+		animation: none !important;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.intro :global(*),
+		.intro :global(*::after) {
+			animation: none !important;
+		}
 	}
 </style>
